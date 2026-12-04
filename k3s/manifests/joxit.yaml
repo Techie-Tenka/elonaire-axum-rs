@@ -1,0 +1,102 @@
+---
+# Joxit Docker Registry UI Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: joxit
+  namespace: default
+  labels:
+    app: joxit
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: joxit
+  template:
+    metadata:
+      labels:
+        app: joxit
+    spec:
+      containers:
+        - name: joxit
+          image: joxit/docker-registry-ui:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          env:
+            - name: SINGLE_REGISTRY
+              value: "true"
+            - name: REGISTRY_TITLE
+              value: "Techie Tenka Registry"
+            - name: DELETE_IMAGES
+              value: "false"
+            - name: SHOW_CONTENT_DIGEST
+              value: "true"
+            - name: NGINX_PROXY_PASS_URL
+              value: "http://registry.default.svc.cluster.local:5000"
+            - name: CATALOG_ELEMENTS_LIMIT
+              value: "1000"
+            - name: TAGLIST_PAGE_SIZE
+              value: "100"
+            - name: SHOW_TAG_HISTORY
+              value: "true"
+            - name: THEME
+              value: "auto"
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+
+---
+# Joxit Headless Service (Internal)
+apiVersion: v1
+kind: Service
+metadata:
+  name: joxit-internal
+  namespace: default
+spec:
+  clusterIP: None
+  selector:
+    app: joxit
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+
+---
+# Joxit External Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: joxit
+  namespace: default
+spec:
+  type: ClusterIP
+  ipFamilyPolicy: PreferDualStack
+  ipFamilies:
+    - IPv4
+  selector:
+    app: joxit
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
