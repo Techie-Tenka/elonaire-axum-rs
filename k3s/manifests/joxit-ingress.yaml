@@ -4,7 +4,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: registry-ui-ingress-http
+  name: joxit-ingress-http
   namespace: default
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web
@@ -19,7 +19,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: registry-ui-service
+                name: joxit
                 port:
                   number: 80
 ---
@@ -28,7 +28,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: registry-ui-ingress
+  name: joxit-ingress
   namespace: default
   annotations:
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
@@ -44,7 +44,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: registry-ui-service
+                name: joxit
                 port:
                   number: 80
   tls:
