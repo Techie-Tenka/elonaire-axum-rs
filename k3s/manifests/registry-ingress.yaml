@@ -1,0 +1,53 @@
+---
+# Ingress for HTTP -> HTTPS redirection
+# Redirects HTTP -> HTTPS for registry.techietenka.com
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: registry-ingress-http
+  namespace: default
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: "techietenka-redirect-to-https@kubernetescrd"
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: registry.techietenka.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: registry
+                port:
+                  number: 5000
+---
+# Ingress for HTTPS
+# Serves the Docker Registry API on registry.techietenka.com
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: registry-ingress
+  namespace: default
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls.options: "default"
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: registry.techietenka.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: registry
+                port:
+                  number: 5000
+  tls:
+    - hosts:
+        - registry.techietenka.com
+      secretName: registry-techietenka-tls
