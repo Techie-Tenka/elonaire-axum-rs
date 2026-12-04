@@ -31,7 +31,7 @@ spec:
             - name: REGISTRY_TITLE
               value: "Techie Tenka Registry"
             - name: DELETE_IMAGES
-              value: "false"
+              value: "true"
             - name: SHOW_CONTENT_DIGEST
               value: "true"
             - name: NGINX_PROXY_PASS_URL
