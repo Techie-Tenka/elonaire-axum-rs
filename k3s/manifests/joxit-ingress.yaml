@@ -1,0 +1,52 @@
+# Ingress for HTTP -> HTTPS redirection
+# Redirects HTTP -> HTTPS for joxit.techietenka.com
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: registry-ui-ingress-http
+  namespace: default
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: "techietenka-redirect-to-https@kubernetescrd"
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: joxit.techietenka.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: registry-ui-service
+                port:
+                  number: 80
+---
+# Ingress for HTTPS
+# Serves the Joxit Docker Registry UI on joxit.techietenka.com
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: registry-ui-ingress
+  namespace: default
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls.options: "default"
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: joxit.techietenka.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: registry-ui-service
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - joxit.techietenka.com
+      secretName: joxit-techietenka-tls
