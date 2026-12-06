@@ -17,7 +17,6 @@ spec:
 '
 
 # Namespace
-kubectl create namespace portainer --dry-run=client -o yaml | kubectl apply -f -
 kubectl create namespace techietenka --dry-run=client -o yaml | kubectl apply -f -
 kubectl config set-context --current --namespace=techietenka
 
